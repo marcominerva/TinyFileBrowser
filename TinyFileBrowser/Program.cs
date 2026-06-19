@@ -34,7 +34,7 @@ app.Use(async (context, next) =>
     await next();
 });
 
-var contentTypeProvider = new FileExtensionContentTypeProvider();
+//var contentTypeProvider = new FileExtensionContentTypeProvider();
 //contentTypeProvider.Mappings[".dll"] = "application/octet-stream";
 
 // 2. Expose the specific directory using UseFileServer (includes browsing)
@@ -104,7 +104,7 @@ public class CustomDirectoryFormatter : IDirectoryFormatter
                 <main class="container py-5">
                     <div class="mb-4">
                         <p class="text-secondary mb-1">Current folder</p>
-                        <h1 class="h3 mb-0">📁 {{WebUtility.HtmlEncode(currentFolderName)}}</h1>
+                        <h1 class="h3 mb-0">📂 {{WebUtility.HtmlEncode(currentFolderName)}}</h1>
                     </div>
                     <div class="file-list table-responsive">
                         <table class="table align-middle">
@@ -190,13 +190,15 @@ public class CustomDirectoryFormatter : IDirectoryFormatter
             ".doc" or ".docx" => "📝",
             ".xls" or ".xlsx" or ".csv" => "📊",
             ".ppt" or ".pptx" => "📽️",
-            ".zip" or ".rar" or ".7z" or ".tar" or ".gz" => "🗜️",
+            ".zip" or ".rar" or ".7z" or ".tar" or ".gz" => "📦",
             ".jpg" or ".jpeg" or ".png" or ".gif" or ".webp" or ".svg" => "🖼️",
             ".mp3" or ".wav" or ".flac" => "🎵",
             ".mp4" or ".avi" or ".mkv" or ".mov" => "🎬",
-            ".cs" or ".js" or ".ts" or ".html" or ".css" or ".json" or ".xml" => "💻",
+            ".html" or ".css" or ".js" or ".ts" => "🌐",
+            ".json" or ".xml" or ".config" or ".yaml" or ".yml" => "🔣",
+            ".cs" or ".csproj" or ".sln" or ".props" or ".targets" => "🧩",
             ".dll" or ".exe" => "⚙️",
-            _ => "📦"
+            _ => "📑"
         };
     }
 }
