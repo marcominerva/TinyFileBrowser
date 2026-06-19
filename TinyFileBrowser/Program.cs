@@ -77,45 +77,55 @@ public class CustomDirectoryFormatter : IDirectoryFormatter
 
         var hasParentFolder = currentPath.Split('/', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).Length > 0;
         var html = new StringBuilder();
-        html.Append($"""
+        html.Append($$"""
             <!doctype html>
             <html lang="en">
             <head>
                 <meta charset="utf-8">
                 <meta name="viewport" content="width=device-width, initial-scale=1">
-                <title>{WebUtility.HtmlEncode(currentFolderName)}</title>
+                <title>{{WebUtility.HtmlEncode(currentFolderName)}}</title>
                 <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+                <style>
+                    body { background-color: #ffffff; }
+                    .file-list { border: 1px solid #d0d7de; border-radius: .375rem; overflow: hidden; }
+                    .file-list table { margin-bottom: 0; }
+                    .file-list thead th { background-color: #f6f8fa; border-bottom: 1px solid #d0d7de; color: #24292f; font-weight: 600; }
+                    .file-list tbody tr:not(:last-child) { border-bottom: 1px solid #d0d7de; }
+                    .file-list tbody tr:hover { background-color: #f6f8fa; }
+                    .file-list th, .file-list td { padding: .75rem 1rem; }
+                    .file-list .size-column { width: 1%; white-space: nowrap; }
+                    .file-list .modified-column { width: 1%; white-space: nowrap; text-align: right; }
+                    .file-list a { color: #24292f; font-weight: 400; text-decoration: none; }
+                    .file-list a:hover { color: #0969da; text-decoration: none; }
+                    .file-list a:hover .file-name { text-decoration: underline; }
+                </style>
             </head>
-            <body class="bg-body-tertiary">
+            <body>
                 <main class="container py-5">
-                    <div class="card border-0 shadow-sm">
-                        <div class="card-body p-4">
-                            <div class="d-flex align-items-center justify-content-between gap-3 mb-4">
-                                <div>
-                                    <p class="text-secondary mb-1">Current folder</p>
-                                    <h1 class="h3 mb-0">📁 {WebUtility.HtmlEncode(currentFolderName)}</h1>
-                                </div>
-                            </div>
-                            <div class="table-responsive">
-                                <table class="table table-hover align-middle mb-0">
-                                    <thead>
-                                        <tr>
-                                            <th scope="col">Name</th>
-                                            <th scope="col" class="text-end">Size</th>
-                                            <th scope="col">Last modified</th>
-                                        </tr>
-                                    </thead>
-                                    <tbody>
+                    <div class="mb-4">
+                        <p class="text-secondary mb-1">Current folder</p>
+                        <h1 class="h3 mb-0">📁 {{WebUtility.HtmlEncode(currentFolderName)}}</h1>
+                    </div>
+                    <div class="file-list table-responsive">
+                        <table class="table align-middle">
+                            <thead>
+                                <tr>
+                                    <th scope="col">Name</th>
+                                    <th scope="col" class="size-column text-end">Size</th>
+                                    <th scope="col" class="modified-column">Last modified</th>
+                                </tr>
+                            </thead>
+                            <tbody>
             """);
 
         if (hasParentFolder)
         {
             html.Append("""
-                                        <tr>
-                                            <td><a class="link-primary text-decoration-none fw-semibold" href="../">⬆️ ..</a></td>
-                                            <td class="text-end text-secondary"></td>
-                                            <td class="text-secondary"></td>
-                                        </tr>
+                                <tr>
+                                    <td><a href="../">⬆️ <span class="file-name">..</span></a></td>
+                                    <td class="size-column text-end text-secondary"></td>
+                                    <td class="modified-column text-secondary"></td>
+                                </tr>
                 """);
         }
 
@@ -129,19 +139,17 @@ public class CustomDirectoryFormatter : IDirectoryFormatter
             var emoji = GetEmoji(item);
 
             html.Append($"""
-                                        <tr>
-                                            <td><a class="link-primary text-decoration-none fw-semibold" href="{href}">{emoji} {encodedName}</a></td>
-                                            <td class="text-end text-secondary">{size}</td>
-                                            <td class="text-secondary">{lastModified}</td>
-                                        </tr>
+                                <tr>
+                                    <td><a href="{href}">{emoji} <span class="file-name">{encodedName}</span></a></td>
+                                    <td class="size-column text-end text-secondary">{size}</td>
+                                    <td class="modified-column text-secondary">{lastModified}</td>
+                                </tr>
                 """);
         }
 
         html.Append("""
-                                    </tbody>
-                                </table>
-                            </div>
-                        </div>
+                            </tbody>
+                        </table>
                     </div>
                 </main>
             </body>
