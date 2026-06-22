@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Net;
 using System.Text;
 using Microsoft.AspNetCore.StaticFiles;
@@ -41,9 +42,10 @@ app.Use(async (context, next) =>
 app.UseFileServer(new FileServerOptions
 {
     //FileProvider = new PhysicalFileProvider(Path.Combine(builder.Environment.ContentRootPath, "bin")),
-    FileProvider = new PhysicalFileProvider(@"D:\"),
-    RequestPath = "",
+    FileProvider = new PhysicalFileProvider(@"D:\Archive"),
+    RequestPath = string.Empty,
     EnableDirectoryBrowsing = true,
+    EnableDefaultFiles = false,
     DirectoryBrowserOptions =
     {
         Formatter = new CustomDirectoryFormatter()
@@ -52,13 +54,10 @@ app.UseFileServer(new FileServerOptions
     {
         //ContentTypeProvider = contentTypeProvider,
         ServeUnknownFileTypes = true,
-        //OnPrepareResponse = context =>
-        //{
-        //    if (Path.GetExtension(context.File.Name).Equals(".dll", StringComparison.OrdinalIgnoreCase))
-        //    {
-        //        context.Context.Response.Headers.ContentDisposition = $"attachment; filename=\"{context.File.Name}\"";
-        //    }
-        //}
+        OnPrepareResponse = context =>
+        {
+            context.Context.Response.Headers.ContentDisposition = $"attachment; filename=\"{context.File.Name}\"";
+        }
     }
 });
 
@@ -66,6 +65,8 @@ app.Run();
 
 public class CustomDirectoryFormatter : IDirectoryFormatter
 {
+    private static readonly StringComparer fileNameComparer = StringComparer.Create(CultureInfo.InvariantCulture, CompareOptions.IgnoreCase | CompareOptions.NumericOrdering);
+
     public async Task GenerateContentAsync(HttpContext context, IEnumerable<IFileInfo> contents)
     {
         var currentPath = context.Request.Path.Value?.TrimEnd('/') ?? string.Empty;
@@ -129,7 +130,7 @@ public class CustomDirectoryFormatter : IDirectoryFormatter
                 """);
         }
 
-        foreach (var item in contents.OrderByDescending(item => item.IsDirectory).ThenBy(item => item.Name, StringComparer.OrdinalIgnoreCase))
+        foreach (var item in contents.OrderByDescending(item => item.IsDirectory).ThenBy(item => item.Name, fileNameComparer))
         {
             var encodedName = WebUtility.HtmlEncode(item.Name);
             var encodedUrl = Uri.EscapeDataString(item.Name);
