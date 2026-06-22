@@ -65,9 +65,11 @@ app.Use(async (context, next) =>
     }
 });
 
-//var contentTypeProvider = new FileExtensionContentTypeProvider();
-//contentTypeProvider.Mappings[".yml"] = "text/plain; charset=utf-8";
-//contentTypeProvider.Mappings[".yaml"] = "text/plain; charset=utf-8";
+var contentTypeProvider = new FileExtensionContentTypeProvider();
+contentTypeProvider.Mappings[".cs"] = "text/plain; charset=utf-8";
+contentTypeProvider.Mappings[".vb"] = "text/plain; charset=utf-8";
+contentTypeProvider.Mappings[".yml"] = "text/plain; charset=utf-8";
+contentTypeProvider.Mappings[".yaml"] = "text/plain; charset=utf-8";
 
 var fileBrowserRootPath = @"D:\Archive";
 
@@ -85,7 +87,7 @@ app.UseFileServer(new FileServerOptions
     },
     StaticFileOptions =
     {
-        //ContentTypeProvider = contentTypeProvider,
+        ContentTypeProvider = contentTypeProvider,
         ServeUnknownFileTypes = true,
         DefaultContentType = MediaTypeNames.Application.Octet,
         //OnPrepareResponse = context =>
