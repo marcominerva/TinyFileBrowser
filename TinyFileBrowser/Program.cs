@@ -90,14 +90,20 @@ app.UseFileServer(new FileServerOptions
         ContentTypeProvider = contentTypeProvider,
         ServeUnknownFileTypes = true,
         DefaultContentType = MediaTypeNames.Application.Octet,
-        //OnPrepareResponse = context =>
-        //{
-        //    //var extension = Path.GetExtension(context.File.Name);
-        //    //if (string.Equals(extension, ".yml", StringComparison.OrdinalIgnoreCase) ||  string.Equals(extension, ".yaml", StringComparison.OrdinalIgnoreCase))
-        //    //{
-        //    //    context.Context.Response.Headers.ContentDisposition = $"inline; filename=\"{context.File.Name}\"";
-        //    //}
-        //}
+        OnPrepareResponse = context =>
+        {
+            var headers = context.Context.Response.Headers;
+
+            headers.CacheControl = "no-store, no-cache, max-age=0, must-revalidate";
+            headers.Pragma = "no-cache";
+            headers.Expires = "0";
+
+            //var extension = Path.GetExtension(context.File.Name);
+            //if (string.Equals(extension, ".yml", StringComparison.OrdinalIgnoreCase) ||  string.Equals(extension, ".yaml", StringComparison.OrdinalIgnoreCase))
+            //{
+            //    headers.ContentDisposition = $"inline; filename=\"{context.File.Name}\"";
+            //}
+        }
     }
 });
 
@@ -153,7 +159,7 @@ public class CustomDirectoryFormatter2 : IDirectoryFormatter
                 <meta charset="utf-8">
                 <meta name="viewport" content="width=device-width, initial-scale=1">
                 <title>{{WebUtility.HtmlEncode(currentFolderName)}}</title>
-                <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+                <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet">
                 <style>
                     body { background-color: #ffffff; }
                     .file-list { border: 1px solid #d0d7de; border-radius: .375rem; overflow: hidden; }
@@ -202,7 +208,7 @@ public class CustomDirectoryFormatter2 : IDirectoryFormatter
         {
             var encodedName = WebUtility.HtmlEncode(item.Name);
             var encodedUrl = Uri.EscapeDataString(item.Name);
-            var href = item.IsDirectory ? $"./{encodedUrl}/" : $"./{encodedUrl}?v={Guid.NewGuid():N}";
+            var href = item.IsDirectory ? $"./{encodedUrl}/" : $"./{encodedUrl}";
             var size = item.IsDirectory ? string.Empty : FormatFileSize(item.Length);
             var lastModified = item.LastModified == DateTimeOffset.MinValue ? string.Empty : item.LastModified.LocalDateTime.ToString("yyyy-MM-dd HH:mm");
             var emoji = GetEmoji(item);
@@ -370,7 +376,7 @@ public class CustomDirectoryFormatter3(string rootPath) : IDirectoryFormatter
         foreach (var item in items)
         {
             var encodedUrl = Uri.EscapeDataString(item.Name);
-            var href = item.IsDirectory ? $"./{encodedUrl}/" : $"./{encodedUrl}?v={Guid.NewGuid():N}";
+            var href = item.IsDirectory ? $"./{encodedUrl}/" : $"./{encodedUrl}";
 
             AppendExplorerItem(html, item.Name, href, GetEmoji(item));
         }
