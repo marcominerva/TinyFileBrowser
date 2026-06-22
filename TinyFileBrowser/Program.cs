@@ -81,7 +81,7 @@ app.UseFileServer(new FileServerOptions
     EnableDefaultFiles = false,
     DirectoryBrowserOptions =
     {
-        Formatter = new CustomDirectoryFormatter3(fileBrowserRootPath)
+        Formatter = new CustomDirectoryFormatter2()
     },
     StaticFileOptions =
     {
