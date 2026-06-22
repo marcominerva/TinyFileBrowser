@@ -98,6 +98,8 @@ app.UseFileServer(new FileServerOptions
             headers.Pragma = "no-cache";
             headers.Expires = "0";
 
+            //headers.ContentDisposition = $"attachment; filename=\"{context.File.Name}\"";
+
             //var extension = Path.GetExtension(context.File.Name);
             //if (string.Equals(extension, ".yml", StringComparison.OrdinalIgnoreCase) ||  string.Equals(extension, ".yaml", StringComparison.OrdinalIgnoreCase))
             //{
