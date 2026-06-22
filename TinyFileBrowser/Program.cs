@@ -71,7 +71,6 @@ app.Use(async (context, next) =>
 
 var fileBrowserRootPath = @"D:\Archive";
 
-// 2. Expose the specific directory using UseFileServer (includes browsing)
 app.UseFileServer(new FileServerOptions
 {
     //FileProvider = new PhysicalFileProvider(Path.Combine(builder.Environment.ContentRootPath, "bin")),
@@ -82,7 +81,7 @@ app.UseFileServer(new FileServerOptions
     EnableDefaultFiles = false,
     DirectoryBrowserOptions =
     {
-        Formatter = new CustomDirectoryFormatter2()
+        Formatter = new CustomDirectoryFormatter3(fileBrowserRootPath)
     },
     StaticFileOptions =
     {
@@ -342,8 +341,8 @@ public class CustomDirectoryFormatter3(string rootPath) : IDirectoryFormatter
                         <div class="window-body" style="display: flex; flex: 1; flex-direction: column; margin: 0; min-height: 0;">
                             <div class="menu-bar"><span>File</span><span>Edit</span><span>View</span><span>Go</span><span>Favorites</span><span>Tools</span><span>Help</span></div>
                             <div class="toolbar">
-                                <button disabled><span>◀</span><span>Back</span></button>
-                                <button disabled><span>▶</span><span>Forward</span></button>
+                                <button onclick="history.back()"><span>◀</span><span>Back</span></button>
+                                <button onclick="history.forward()"><span>▶</span><span>Forward</span></button>
                                 <button onclick="location.href='../'"><span>⬆</span><span>Up</span></button>
                             </div>
                             <div class="address-row">
