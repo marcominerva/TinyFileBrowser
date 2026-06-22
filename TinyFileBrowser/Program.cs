@@ -61,8 +61,7 @@ app.UseFileServer(new FileServerOptions
         OnPrepareResponse = context =>
         {
             //var extension = Path.GetExtension(context.File.Name);
-            //if (string.Equals(extension, ".css", StringComparison.OrdinalIgnoreCase) ||
-            //    string.Equals(extension, ".yml", StringComparison.OrdinalIgnoreCase) ||  string.Equals(extension, ".yaml", StringComparison.OrdinalIgnoreCase))
+            //if (string.Equals(extension, ".yml", StringComparison.OrdinalIgnoreCase) ||  string.Equals(extension, ".yaml", StringComparison.OrdinalIgnoreCase))
             //{
             //    context.Context.Response.Headers.ContentDisposition = $"inline; filename=\"{context.File.Name}\"";
             //}
