@@ -2,6 +2,7 @@ using System.Collections;
 using System.Globalization;
 using System.Net;
 using System.Text;
+using System.Text.RegularExpressions;
 using Microsoft.AspNetCore.StaticFiles;
 using Microsoft.Extensions.FileProviders;
 using Microsoft.Extensions.Primitives;
@@ -17,24 +18,50 @@ app.UseHttpsRedirection();
 
 app.Use(async (context, next) =>
 {
-    if (!context.Request.Path.StartsWithSegments(""))
-    {
-        await next();
-        return;
-    }
-
     var authorization = context.Request.Headers.Authorization.ToString();
 
-    if (!authorization.StartsWith("Basic ", StringComparison.OrdinalIgnoreCase))
+    if (!TryGetBasicCredentials(authorization, out var userName, out var password) ||
+        (userName != password))
     {
         context.Response.Headers.WWWAuthenticate = "Basic realm=\"File browser\"";
         context.Response.StatusCode = StatusCodes.Status401Unauthorized;
+
         return;
     }
 
-    // valida username/password qui
-
     await next();
+
+    static bool TryGetBasicCredentials(string authorization, out string? userName, out string? password)
+    {
+        userName = null;
+        password = null;
+
+        var basicAuthorizationHeaderRegex = new Regex(@"Basic (.*)", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant | RegexOptions.Compiled);
+        if (!basicAuthorizationHeaderRegex.IsMatch(authorization))
+        {
+            return false;
+        }
+
+        string[] values;
+        try
+        {
+            values = Encoding.UTF8.GetString(Convert.FromBase64String(basicAuthorizationHeaderRegex.Replace(authorization, "$1"))).Split(':', count: 2);
+        }
+        catch (FormatException)
+        {
+            return false;
+        }
+
+        userName = values.ElementAtOrDefault(0);
+        password = values.ElementAtOrDefault(1);
+
+        if (string.IsNullOrWhiteSpace(userName) || string.IsNullOrWhiteSpace(password))
+        {
+            return false;
+        }
+
+        return true;
+    }
 });
 
 //var contentTypeProvider = new FileExtensionContentTypeProvider();
@@ -58,14 +85,14 @@ app.UseFileServer(new FileServerOptions
     {
         //ContentTypeProvider = contentTypeProvider,
         ServeUnknownFileTypes = true,
-        OnPrepareResponse = context =>
-        {
-            //var extension = Path.GetExtension(context.File.Name);
-            //if (string.Equals(extension, ".yml", StringComparison.OrdinalIgnoreCase) ||  string.Equals(extension, ".yaml", StringComparison.OrdinalIgnoreCase))
-            //{
-            //    context.Context.Response.Headers.ContentDisposition = $"inline; filename=\"{context.File.Name}\"";
-            //}
-        }
+        //OnPrepareResponse = context =>
+        //{
+        //    //var extension = Path.GetExtension(context.File.Name);
+        //    //if (string.Equals(extension, ".yml", StringComparison.OrdinalIgnoreCase) ||  string.Equals(extension, ".yaml", StringComparison.OrdinalIgnoreCase))
+        //    //{
+        //    //    context.Context.Response.Headers.ContentDisposition = $"inline; filename=\"{context.File.Name}\"";
+        //    //}
+        //}
     }
 });
 
