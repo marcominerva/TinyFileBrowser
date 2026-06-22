@@ -1,8 +1,10 @@
+using System.Collections;
 using System.Globalization;
 using System.Net;
 using System.Text;
 using Microsoft.AspNetCore.StaticFiles;
 using Microsoft.Extensions.FileProviders;
+using Microsoft.Extensions.Primitives;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -36,19 +38,21 @@ app.Use(async (context, next) =>
 });
 
 //var contentTypeProvider = new FileExtensionContentTypeProvider();
-//contentTypeProvider.Mappings[".dll"] = "application/octet-stream";
+//contentTypeProvider.Mappings[".yml"] = "text/plain; charset=utf-8";
+//contentTypeProvider.Mappings[".yaml"] = "text/plain; charset=utf-8";
 
 // 2. Expose the specific directory using UseFileServer (includes browsing)
 app.UseFileServer(new FileServerOptions
 {
     //FileProvider = new PhysicalFileProvider(Path.Combine(builder.Environment.ContentRootPath, "bin")),
     FileProvider = new PhysicalFileProvider(@"D:\Archive"),
+    //FileProvider = new PdfOnlyFileProvider(new PhysicalFileProvider(@"D:\Archive")),
     RequestPath = string.Empty,
     EnableDirectoryBrowsing = true,
     EnableDefaultFiles = false,
     DirectoryBrowserOptions =
     {
-        Formatter = new CustomDirectoryFormatter()
+        Formatter = new CustomDirectoryFormatter2()
     },
     StaticFileOptions =
     {
@@ -56,7 +60,12 @@ app.UseFileServer(new FileServerOptions
         ServeUnknownFileTypes = true,
         OnPrepareResponse = context =>
         {
-            context.Context.Response.Headers.ContentDisposition = $"attachment; filename=\"{context.File.Name}\"";
+            //var extension = Path.GetExtension(context.File.Name);
+            //if (string.Equals(extension, ".css", StringComparison.OrdinalIgnoreCase) ||
+            //    string.Equals(extension, ".yml", StringComparison.OrdinalIgnoreCase) ||  string.Equals(extension, ".yaml", StringComparison.OrdinalIgnoreCase))
+            //{
+            //    context.Context.Response.Headers.ContentDisposition = $"inline; filename=\"{context.File.Name}\"";
+            //}
         }
     }
 });
@@ -64,6 +73,33 @@ app.UseFileServer(new FileServerOptions
 app.Run();
 
 public class CustomDirectoryFormatter : IDirectoryFormatter
+{
+    public async Task GenerateContentAsync(HttpContext context, IEnumerable<IFileInfo> contents)
+    {
+        var html = new StringBuilder();
+
+        html.Append("<h1>Browse the Catalogue</h1>");
+        html.Append("<ul>");
+
+        foreach (var item in contents)
+        {
+            html.AppendLine($"""
+                <li>
+                    <a href="{item.Name}">{item.Name}</a>
+                </li>
+                """);
+        }
+
+        html.Append("</ul>");
+
+        var response = context.Response;
+        response.ContentType = "text/html; charset=utf-8";
+
+        await response.WriteAsync(html.ToString());
+    }
+}
+
+public class CustomDirectoryFormatter2 : IDirectoryFormatter
 {
     private static readonly StringComparer fileNameComparer = StringComparer.Create(CultureInfo.InvariantCulture, CompareOptions.IgnoreCase | CompareOptions.NumericOrdering);
 
@@ -77,6 +113,7 @@ public class CustomDirectoryFormatter : IDirectoryFormatter
         }
 
         var hasParentFolder = currentPath.Split('/', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).Length > 0;
+
         var html = new StringBuilder();
         html.Append($$"""
             <!doctype html>
@@ -159,6 +196,7 @@ public class CustomDirectoryFormatter : IDirectoryFormatter
 
         var response = context.Response;
         response.ContentType = "text/html; charset=utf-8";
+
         await response.WriteAsync(html.ToString(), context.RequestAborted);
     }
 
@@ -201,5 +239,40 @@ public class CustomDirectoryFormatter : IDirectoryFormatter
             ".dll" or ".exe" => "⚙️",
             _ => "📑"
         };
+    }
+}
+
+public sealed class PdfOnlyFileProvider(IFileProvider inner) : IFileProvider
+{
+    public IDirectoryContents GetDirectoryContents(string subpath)
+    {
+        var contents = inner.GetDirectoryContents(subpath);
+
+        return contents.Exists ? new FilteredDirectoryContents(contents) : contents;
+    }
+
+    public IFileInfo GetFileInfo(string subpath)
+    {
+        var fileInfo = inner.GetFileInfo(subpath);
+
+        if (!fileInfo.Exists || fileInfo.IsDirectory)
+        {
+            return fileInfo;
+        }
+
+        return string.Equals(Path.GetExtension(fileInfo.Name), ".pdf", StringComparison.OrdinalIgnoreCase)
+            ? fileInfo : new NotFoundFileInfo(fileInfo.Name);
+    }
+
+    public IChangeToken Watch(string filter) => inner.Watch(filter);
+
+    private sealed class FilteredDirectoryContents(IDirectoryContents inner) : IDirectoryContents
+    {
+        public bool Exists => inner.Exists;
+
+        public IEnumerator<IFileInfo> GetEnumerator()
+            => inner.Where(file => file.IsDirectory || string.Equals(Path.GetExtension(file.Name), ".pdf", StringComparison.OrdinalIgnoreCase)).GetEnumerator();
+
+        IEnumerator IEnumerable.GetEnumerator() => GetEnumerator();
     }
 }
