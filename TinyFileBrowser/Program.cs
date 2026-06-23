@@ -59,11 +59,4 @@ app.UseFileServer(new FileServerOptions
     }
 });
 
-app.MapGet("/file", () =>
-{
-    var bytes = "hello"u8.ToArray();
-    var lastModified = new DateTimeOffset(2025, 1, 1, 0, 0, 0, TimeSpan.Zero);
-    return TypedResults.File(bytes, "text/plain", lastModified: lastModified, entityTag: null);
-});
-
 app.Run();
