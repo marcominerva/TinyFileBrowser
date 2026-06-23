@@ -25,6 +25,15 @@ The application configures an ASP.NET Core middleware pipeline that:
 3. Serves files and directory listings from a physical folder using `UseFileServer`.
 4. Uses a custom `IDirectoryFormatter` to render directory contents as HTML.
 
+## Project structure
+
+The project keeps the application startup in `TinyFileBrowser/Program.cs` and organizes supporting components by responsibility:
+
+- `TinyFileBrowser/Authentication/BasicAuthenticationMiddleware.cs`: Basic authentication middleware.
+- `TinyFileBrowser/Formatters/ListDirectoryFormatter.cs`: Bootstrap-based directory formatter.
+- `TinyFileBrowser/Formatters/Windows98DirectoryFormatter.cs`: Windows 98-style directory formatter.
+- `TinyFileBrowser/FileProviders/PdfOnlyFileProvider.cs`: optional file provider that exposes only folders and PDF files.
+
 The physical root folder is configured in `Program.cs`:
 
 ```csharp
@@ -45,7 +54,9 @@ EnableDirectoryBrowsing = true
 
 ## Authentication
 
-The demo uses Basic authentication. The current implementation accepts credentials only when the username and password are the same value.
+The demo uses Basic authentication implemented by `BasicAuthenticationMiddleware` in `TinyFileBrowser/Authentication/BasicAuthenticationMiddleware.cs`.
+
+The current implementation accepts credentials only when the username and password are the same value.
 
 For example, these credentials are valid:
 
@@ -63,24 +74,29 @@ The authentication logic is intentionally simple because this project is used as
 
 ## Directory formatters
 
-The project contains multiple directory formatter implementations:
+The project contains these directory formatter implementations under `TinyFileBrowser/Formatters`:
 
-- `CustomDirectoryFormatter`: a minimal HTML list formatter.
-- `CustomDirectoryFormatter2`: a Bootstrap-based table formatter.
-- `CustomDirectoryFormatter3`: a Windows 98-style file explorer formatter.
+- `ListDirectoryFormatter`: a Bootstrap-based table formatter.
+- `Windows98DirectoryFormatter`: a Windows 98-style file explorer formatter.
 
 The active formatter is configured in `Program.cs`:
 
 ```csharp
 DirectoryBrowserOptions =
 {
-    Formatter = new CustomDirectoryFormatter3(fileBrowserRootPath)
+    Formatter = new ListDirectoryFormatter()
 }
+```
+
+To enable the Windows 98-style formatter, use:
+
+```csharp
+Formatter = new Windows98DirectoryFormatter(fileBrowserRootPath)
 ```
 
 ## Windows 98-style formatter
 
-`CustomDirectoryFormatter3` renders a file browser that resembles the Windows 98 File Explorer UI.
+`Windows98DirectoryFormatter` renders a file browser that resembles the Windows 98 File Explorer UI.
 
 It uses [98.css](https://jdan.github.io/98.css/) from a CDN:
 
@@ -118,10 +134,6 @@ The project includes commented examples for customizing content types with `File
 
 ## PDF-only provider
 
-The `PdfOnlyFileProvider` class demonstrates how to wrap another `IFileProvider` and expose only folders and PDF files.
+The `PdfOnlyFileProvider` class in `TinyFileBrowser/FileProviders/PdfOnlyFileProvider.cs` demonstrates how to wrap another `IFileProvider` and expose only folders and PDF files.
 
 This can be used to hide and block access to non-PDF files through the file provider layer.
-
-## Notes
-
-This project is intentionally compact and keeps most code in `Program.cs` for demo purposes. For production use, authentication, configuration, file filtering, and formatter implementations should be moved into separate services and files.
