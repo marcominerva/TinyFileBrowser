@@ -33,7 +33,8 @@ app.UseFileServer(new FileServerOptions
     EnableDefaultFiles = false,
     DirectoryBrowserOptions =
     {
-        Formatter = new ListDirectoryFormatter()
+        Formatter = new ListDirectoryFormatter(),
+        //Formatter = new Windows98DirectoryFormatter(fileBrowserRootPath)
     },
     StaticFileOptions =
     {
